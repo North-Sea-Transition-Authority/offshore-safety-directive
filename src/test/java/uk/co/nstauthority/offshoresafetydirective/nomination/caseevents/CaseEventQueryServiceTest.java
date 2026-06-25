@@ -222,7 +222,7 @@ class CaseEventQueryServiceTest {
 
     var reason = "reason";
     var caseEvent = CaseEventTestUtil.builder()
-        .withCaseEventType(CaseEventType.NO_OBJECTION_DECISION)
+        .withCaseEventType(CaseEventType.UPDATE_REQUESTED)
         .withNominationVersion(nominationVersion)
         .withComment(reason)
         .build();
@@ -251,6 +251,19 @@ class CaseEventQueryServiceTest {
         detail.getNomination(),
         nominationVersion
     )).thenReturn(Optional.empty());
+
+    var result = caseEventQueryService.getLatestReasonForUpdate(detail);
+
+    assertThat(result).isEmpty();
+  }
+
+  @Test
+  void getLatestReasonForUpdate_whenNominationStatusWithdrawn_thenEmptyOptional() {
+    var nominationVersion = 2;
+    var detail = NominationDetailTestUtil.builder()
+        .withVersion(nominationVersion)
+        .withStatus(NominationStatus.WITHDRAWN)
+        .build();
 
     var result = caseEventQueryService.getLatestReasonForUpdate(detail);
 

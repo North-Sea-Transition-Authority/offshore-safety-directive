@@ -14,9 +14,15 @@ CVE-2026-42585
 CVE-2026-47244
 CVE-2026-44249
 CVE-2026-45416
+CVE-2026-50020
 
 ## io.netty:netty-codec-http2 (app.jar)
 CVE-2026-42587
+CVE-2026-48043
+CVE-2026-50560
+
+# io.netty:netty-handler
+CVE-2026-50010
 
 ## org.apache.tomcat.embed:tomcat-embed-core (app.jar)
 CVE-2026-41293
@@ -26,3 +32,12 @@ CVE-2026-41284
 CVE-2026-42498
 CVE-2026-43513
 CVE-2026-43514
+
+# com.fasterxml.jackson.core:jackson-databind
+CVE-2026-54512
+CVE-2026-54513
+CVE-2026-54514
+CVE-2026-54515
+CVE-2026-54516
+CVE-2026-54517
+CVE-2026-54518

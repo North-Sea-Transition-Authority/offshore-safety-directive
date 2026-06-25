@@ -71,6 +71,11 @@ public class CaseEventQueryService {
 
   public Optional<String> getLatestReasonForUpdate(NominationDetail nominationDetail) {
     var dto = NominationDetailDto.fromNominationDetail(nominationDetail);
+
+    if (NominationStatus.WITHDRAWN.equals(dto.nominationStatus())) {
+      return Optional.empty();
+    }
+
     return caseEventRepository.findFirstByCaseEventTypeInAndNominationAndNominationVersion(
             EnumSet.of(CaseEventType.UPDATE_REQUESTED),
             nominationDetail.getNomination(),

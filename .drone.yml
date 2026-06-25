@@ -307,8 +307,8 @@ steps:
   - name: code-analysis
     image: repo1.dev.fivium.local:5000/sonarcloud-scan-java21:latest
     environment:
-      SONARCLOUD_TOKEN:
-        from_secret: sonarcloud_token
+      SONAR_TOKEN:
+        from_secret: sonar_token
       GRADLE_USER_HOME: /drone/src/gradle_cache
       # This SONAR_USER_HOME is the cache path - not the actual user home
       SONAR_USER_HOME: /drone/src/sonar_cache
@@ -360,8 +360,8 @@ data: Po9Bn9/X0kVKcskBHC3Ge6I8U77vkfIc1NcwRKImEXALyaPSjKrjwJUCO8JNFhfPxYybiQuhfS
 ---
 
 kind: secret
-name: sonarcloud_token
-data: qGI/3GMzl5uIWHaCGjbPQYcW0pABTPglsFKDyZTPssuHSYIgyoPAWr34a9wu720PTUaFv4sBLxCMvs2R8O0XeJ49GbM=
+name: sonar_token
+data: eF5of5gDaOMEUtHYGaFuPv/yrLBJNJBXJXx6afSw+YJxBkkWfBJ+OCSfqlMYT5MMWg6Uy8iAHw4QfgdFQZxRFBES3QVN8n0VmX6bcNhlnapRqWxXa5HA7ChyH/8=
 
 ---
 
