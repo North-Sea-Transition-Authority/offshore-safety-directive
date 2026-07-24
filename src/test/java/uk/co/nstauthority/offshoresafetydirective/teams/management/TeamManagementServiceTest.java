@@ -459,9 +459,6 @@ class TeamManagementServiceTest {
     when(energyPortalUserService.findByWuaId(refEq(new WebUserAccountId(1)), any(RequestPurpose.class)))
         .thenReturn(Optional.of(user1));
 
-    when(teamRoleRepository.findByTeam(regTeam))
-        .thenReturn(List.of(regTeamUser1RoleManage)); // Make doesTeamHaveTeamManager() check return true
-
     teamManagementService.setUserTeamRoles(user1WuaId, regTeam, List.of(Role.TEAM_MANAGER, Role.THIRD_PARTY_TEAM_MANAGER));
 
     verify(teamRoleRepository).deleteByWuaIdAndTeam(user1WuaId, regTeam);
@@ -479,19 +476,6 @@ class TeamManagementServiceTest {
         regTeam.getTeamType().name(),
         Set.of(Role.TEAM_MANAGER.name(), Role.THIRD_PARTY_TEAM_MANAGER.name())
     );
-  }
-
-  @Test
-  void setUserTeamRoles_noTeamManagerLeft() {
-
-    when(energyPortalUserService.findByWuaId(refEq(new WebUserAccountId(1)), any(RequestPurpose.class)))
-        .thenReturn(Optional.of(user1));
-
-    when(teamRoleRepository.findByTeam(regTeam))
-        .thenReturn(List.of()); // Make doesTeamHaveTeamManager() check return false
-
-    assertThatExceptionOfType(TeamManagementException.class)
-        .isThrownBy(() -> teamManagementService.setUserTeamRoles(user1WuaId, regTeam, List.of(Role.THIRD_PARTY_TEAM_MANAGER)));
   }
 
   @Test
@@ -535,9 +519,6 @@ class TeamManagementServiceTest {
 
     when(teamRoleRepository.findAllByWuaId(user1WuaId))
         .thenReturn(List.of());
-
-    when(teamRoleRepository.findByTeam(regTeam))
-        .thenReturn(List.of(regTeamUser1RoleManage));
 
     teamManagementService.setUserTeamRoles(user1WuaId, regTeam, List.of(Role.TEAM_MANAGER));
 
