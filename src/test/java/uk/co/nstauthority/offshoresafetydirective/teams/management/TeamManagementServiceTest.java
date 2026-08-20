@@ -459,22 +459,43 @@ class TeamManagementServiceTest {
     when(energyPortalUserService.findByWuaId(refEq(new WebUserAccountId(1)), any(RequestPurpose.class)))
         .thenReturn(Optional.of(user1));
 
+    when(teamRoleRepository.findAllByWuaId(user1WuaId)).thenReturn(List.of(regTeamUser1RoleManage, regTeamUser1RoleOrgAdmin));
+
     teamManagementService.setUserTeamRoles(user1WuaId, regTeam, List.of(Role.TEAM_MANAGER, Role.THIRD_PARTY_TEAM_MANAGER));
 
     verify(teamRoleRepository).deleteByWuaIdAndTeam(user1WuaId, regTeam);
     verify(teamRoleRepository).saveAll(teamRoleListCaptor.capture());
+    verify(energyPortalServiceAccessService, never()).removeUser(user1WuaId);
 
-    assertThat(teamRoleListCaptor.getValue()).extracting(TeamRole::getTeam)
-        .contains(regTeam, regTeam);
-    assertThat(teamRoleListCaptor.getValue()).extracting(TeamRole::getWuaId)
-        .contains(user1WuaId, user1WuaId);
-    assertThat(teamRoleListCaptor.getValue()).extracting(TeamRole::getRole)
-        .contains(Role.TEAM_MANAGER, Role.THIRD_PARTY_TEAM_MANAGER);
+    assertThat(teamRoleListCaptor.getValue()).containsExactlyInAnyOrder(regTeamUser1RoleManage, regTeamUser1RoleOrgAdmin);
+
     verify(energyPortalAccountsMessagePublishingService).publishUsersRolesForTeam(
         user1WuaId,
         regTeam.getId().toString(),
         regTeam.getTeamType().name(),
         Set.of(Role.TEAM_MANAGER.name(), Role.THIRD_PARTY_TEAM_MANAGER.name())
+    );
+  }
+
+  @Test
+  void setUserTeamRoles_whenNoTeamRolesLeft_thenRemoveEpasAccess() {
+    when(energyPortalUserService.findByWuaId(refEq(new WebUserAccountId(1)), any(RequestPurpose.class)))
+        .thenReturn(Optional.of(user1));
+    when(teamRoleRepository.findAllByWuaId(user1WuaId)).thenReturn(List.of());
+
+    teamManagementService.setUserTeamRoles(user1WuaId, regTeam, List.of());
+
+    verify(teamRoleRepository).deleteByWuaIdAndTeam(user1WuaId, regTeam);
+    verify(teamRoleRepository).saveAll(teamRoleListCaptor.capture());
+    verify(energyPortalServiceAccessService).removeUser(user1WuaId);
+
+    assertThat(teamRoleListCaptor.getValue()).isEqualTo(List.of());
+
+    verify(energyPortalAccountsMessagePublishingService).publishUsersRolesForTeam(
+        user1WuaId,
+        regTeam.getId().toString(),
+        regTeam.getTeamType().name(),
+        Set.of()
     );
   }
 
