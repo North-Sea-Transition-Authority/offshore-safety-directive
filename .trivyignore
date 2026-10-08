@@ -28,3 +28,34 @@ CVE-2026-54291
 
 # org.apache.logging.log4j:log4j-api (app.jar)
 CVE-2026-49844
+
+# com.fasterxml.jackson.core:jackson-core
+CVE-2026-89407
+CVE-2026-89425
+
+# com.fasterxml.jackson.core:jackson-databind
+CVE-2026-68497
+CVE-2026-91776
+CVE-2026-91777
+CVE-2026-19032
+CVE-2026-77310
+CVE-2026-83557
+
+# io.netty:netty-handler
+CVE-2026-75595
+CVE-2026-75596
+
+# org.apache.tomcat.embed:tomcat-embed-core
+CVE-2026-65182
+CVE-2026-65905
+CVE-2026-68525
+
+# org.bouncycastle:bcprov-jdk18on
+CVE-2026-8763
+CVE-2026-13506
+
+# org.freemarker:freemarker
+CVE-2026-84939
+
+# org.springframework:spring-webmvc
+CVE-2026-47884

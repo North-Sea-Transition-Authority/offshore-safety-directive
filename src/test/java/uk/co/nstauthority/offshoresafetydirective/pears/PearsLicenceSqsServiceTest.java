@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.co.fivium.energyportalmessagequeue.message.EpmqMessageTypeMapping;
 import uk.co.fivium.energyportalmessagequeue.message.EpmqTopics;
 import uk.co.fivium.energyportalmessagequeue.message.pears.PearsCorrectionAppliedEpmqMessage;
+import uk.co.fivium.energyportalmessagequeue.message.pears.PearsLicenceContactsEpmqMessage;
 import uk.co.fivium.energyportalmessagequeue.message.pears.PearsTransaction;
 import uk.co.fivium.energyportalmessagequeue.message.pears.PearsTransactionAppliedEpmqMessage;
 import uk.co.fivium.energyportalmessagequeue.sns.SnsService;
@@ -51,6 +53,9 @@ class PearsLicenceSqsServiceTest {
 
   @Captor
   private ArgumentCaptor<Consumer<PearsTransactionAppliedEpmqMessage>> transactionAppliedEpmqMessageConsumerCaptor;
+
+  @Captor
+  private ArgumentCaptor<Consumer<PearsLicenceContactsEpmqMessage>> licenceContactsEpmqMessageConsumerCaptor;
 
   private final SnsTopicArn licencesSnsTopicArn = new SnsTopicArn("test-licences-sns-topic-arn");
   private final SqsQueueUrl licencesOsdQueueUrl = new SqsQueueUrl("test-licences-osd-queue-url");
@@ -171,5 +176,34 @@ class PearsLicenceSqsServiceTest {
     verify(counter, times(2)).increment();
 
     verifyNoMoreInteractions(pearsLicenceService, metricsProvider);
+  }
+
+  @Test
+  void receiveMessages_whenLicenceContactsMessage_thenMessageIgnored() {
+
+    var message = new PearsLicenceContactsEpmqMessage(
+        UUID.randomUUID().toString(),
+        null,
+        UUID.randomUUID().toString(),
+        Instant.now()
+    );
+
+    doAnswer(invocation -> {
+      licenceContactsEpmqMessageConsumerCaptor.getValue().accept(message);
+      return null;
+    })
+        .when(sqsService)
+        .receiveQueueMessages(
+            eq(licencesOsdQueueUrl),
+            eq(EpmqMessageTypeMapping.getTypeToClassMapByTopic(EpmqTopics.PEARS_LICENCES)),
+            licenceContactsEpmqMessageConsumerCaptor.capture()
+        );
+
+    when(metricsProvider.getPearsLicenceMessagesReceivedCounter()).thenReturn(counter);
+
+    pearsLicenceSqsService.receiveMessages();
+
+    verify(counter).increment();
+    verifyNoInteractions(pearsLicenceService);
   }
 }
