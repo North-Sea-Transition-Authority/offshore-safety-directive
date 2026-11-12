@@ -95,8 +95,7 @@ public class UploadedFileTestUtil {
     }
 
     public UploadedFile build() {
-      var file = new UploadedFile();
-      file.setId(id);
+      var file = new UploadedFile(id);
       file.setBucket(bucket);
       file.setKey(key);
       file.setUsageId(usageId);

@@ -23,6 +23,8 @@ public class FileUploadPropertiesTestUtil {
     private Duration orphanFileTtl;
     private DataSize defaultMaximumFileSize;
     private Set<String> defaultPermittedFileExtensions;
+    private String flywayVendor;
+    private String flywayUser;
 
     private Builder() {
     }
@@ -52,13 +54,25 @@ public class FileUploadPropertiesTestUtil {
       return this;
     }
 
+    public Builder withFlywayVendor(String flywayVendor) {
+      this.flywayVendor = flywayVendor;
+      return this;
+    }
+
+    public Builder withFlywayUser(String flywayUser) {
+      this.flywayUser = flywayUser;
+      return this;
+    }
+
     public FileUploadProperties build() {
       return new FileUploadProperties(
           s3,
           clamAv,
           orphanFileTtl,
           defaultMaximumFileSize,
-          defaultPermittedFileExtensions
+          defaultPermittedFileExtensions,
+          flywayVendor,
+          flywayUser
       );
     }
   }

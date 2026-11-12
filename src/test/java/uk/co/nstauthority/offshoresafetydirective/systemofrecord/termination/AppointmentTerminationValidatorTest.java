@@ -181,7 +181,7 @@ class AppointmentTerminationValidatorTest {
             tuple(
                 "terminationDate.dayInput.inputValue",
                 "terminationDate.dayInput.minDateNotMet",
-                "Termination date must be the same as or after %s".formatted(DateUtil.formatShortDate(appointmentFromDate))
+                "Termination date must be the same as or after %s".formatted(DateUtil.formatLongDate(appointmentFromDate))
             ),
             tuple(
                 "terminationDate.monthInput.inputValue",
@@ -219,7 +219,7 @@ class AppointmentTerminationValidatorTest {
             tuple(
                 "terminationDate.dayInput.inputValue",
                 "terminationDate.dayInput.maxDateExceeded",
-                "Termination date must be the same as or before %s".formatted(DateUtil.formatShortDate(currentDate))
+                "Termination date must be the same as or before %s".formatted(DateUtil.formatLongDate(currentDate))
             ),
             tuple(
                 "terminationDate.monthInput.inputValue",

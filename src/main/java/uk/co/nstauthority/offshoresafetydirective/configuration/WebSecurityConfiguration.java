@@ -12,8 +12,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.saml2.core.Saml2X509Credential;
-import org.springframework.security.saml2.provider.service.authentication.OpenSaml4AuthenticationProvider;
+import org.springframework.security.saml2.provider.service.authentication.OpenSaml5AuthenticationProvider;
 import org.springframework.security.saml2.provider.service.registration.InMemoryRelyingPartyRegistrationRepository;
 import org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository;
@@ -28,6 +29,7 @@ import uk.co.nstauthority.offshoresafetydirective.mvc.PostAuthenticationRequestM
 import uk.co.nstauthority.offshoresafetydirective.mvc.RequestLogFilter;
 
 @Configuration
+@EnableWebSecurity
 public class WebSecurityConfiguration {
 
   public static final String IDP_ACCESS_GRANTED_AUTHORITY_NAME = "WIOS_ACCESS_PRIVILEGE";
@@ -64,9 +66,9 @@ public class WebSecurityConfiguration {
 
   @Bean
   @Order(2)
-  protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
+  protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) {
 
-    var authenticationProvider = new OpenSaml4AuthenticationProvider();
+    var authenticationProvider = new OpenSaml5AuthenticationProvider();
     authenticationProvider.setResponseAuthenticationConverter(
         responseToken -> samlResponseParser.parseSamlResponse(responseToken.getResponse())
     );

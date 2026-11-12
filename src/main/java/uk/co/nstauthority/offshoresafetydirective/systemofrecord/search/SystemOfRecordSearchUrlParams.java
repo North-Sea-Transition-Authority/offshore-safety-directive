@@ -1,10 +1,10 @@
 package uk.co.nstauthority.offshoresafetydirective.systemofrecord.search;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.LinkedMultiValueMap;
+import tools.jackson.databind.json.JsonMapper;
 
 record SystemOfRecordSearchUrlParams(
     String appointedOperator,
@@ -21,7 +21,7 @@ record SystemOfRecordSearchUrlParams(
   @SuppressWarnings("unchecked")
   LinkedMultiValueMap<String, String> getUrlQueryParams() {
 
-    var paramMap = ((Map<String, String>) new ObjectMapper().convertValue(this, Map.class))
+    var paramMap = ((Map<String, String>) JsonMapper.builder().build().convertValue(this, Map.class))
         .entrySet()
         .stream()
         .filter(entry -> !StringUtils.isBlank(entry.getValue()))

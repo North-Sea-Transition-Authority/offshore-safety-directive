@@ -275,7 +275,7 @@ class AppointmentCorrectionDateValidatorTest {
             tuple(
                 "endDate.dayInput.inputValue",
                 "endDate.dayInput.minDateNotMet",
-                "End date must be the same as or after %s".formatted(DateUtil.formatShortDate(startDate))
+                "End date must be the same as or after %s".formatted(DateUtil.formatLongDate(startDate))
             ),
             tuple("endDate.monthInput.inputValue", "endDate.monthInput.minDateNotMet", ""),
             tuple("endDate.yearInput.inputValue", "endDate.yearInput.minDateNotMet", "")
@@ -314,7 +314,7 @@ class AppointmentCorrectionDateValidatorTest {
             tuple(
                 "endDate.dayInput.inputValue",
                 "endDate.dayInput.minDateNotMet",
-                "End date must be the same as or after %s".formatted(DateUtil.formatShortDate(DEEMED_DATE))
+                "End date must be the same as or after %s".formatted(DateUtil.formatLongDate(DEEMED_DATE))
             ),
             tuple("endDate.monthInput.inputValue", "endDate.monthInput.minDateNotMet", ""),
             tuple("endDate.yearInput.inputValue", "endDate.yearInput.minDateNotMet", "")
@@ -527,7 +527,7 @@ class AppointmentCorrectionDateValidatorTest {
             tuple(
                 "%s.dayInput.inputValue".formatted(inputField.getFieldName()),
                 "%s.dayInput.minDateNotMet".formatted(inputField.getFieldName()),
-                "Start date must be the same as or after %s".formatted(DateUtil.formatShortDate(DEEMED_DATE))
+                "Start date must be the same as or after %s".formatted(DateUtil.formatLongDate(DEEMED_DATE))
             ),
             tuple(
                 "%s.monthInput.inputValue".formatted(inputField.getFieldName()),
@@ -1110,7 +1110,7 @@ class AppointmentCorrectionDateValidatorTest {
             tuple(
                 "endDate.dayInput.inputValue",
                 "endDate.dayInput.minDateNotMet",
-                "End date must be the same as or after %s".formatted(DateUtil.formatShortDate(DEEMED_DATE))
+                "End date must be the same as or after %s".formatted(DateUtil.formatLongDate(DEEMED_DATE))
             ),
             tuple("endDate.monthInput.inputValue", "endDate.monthInput.minDateNotMet", ""),
             tuple("endDate.yearInput.inputValue", "endDate.yearInput.minDateNotMet", "")
@@ -1137,7 +1137,7 @@ class AppointmentCorrectionDateValidatorTest {
             tuple(
                 "endDate.dayInput.inputValue",
                 "endDate.dayInput.maxDateExceeded",
-                "End date must be the same as or before %s".formatted(DateUtil.formatShortDate(LocalDate.now()))
+                "End date must be the same as or before %s".formatted(DateUtil.formatLongDate(LocalDate.now()))
             ),
             tuple("endDate.monthInput.inputValue", "endDate.monthInput.maxDateExceeded", ""),
             tuple("endDate.yearInput.inputValue", "endDate.yearInput.maxDateExceeded", "")

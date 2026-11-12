@@ -170,7 +170,7 @@ class ConfirmNominationAppointmentValidatorTest {
     var validatorHint = new ConfirmNominationAppointmentValidatorHint(nominationDetail);
     confirmNominationAppointmentValidator.validate(form, bindingResult, validatorHint);
 
-    var formattedDate = DateUtil.formatShortDate(LOCAL_DATE_NOW);
+    var formattedDate = DateUtil.formatLongDate(LOCAL_DATE_NOW);
 
     assertThat(bindingResult.getFieldErrors())
         .extracting(FieldError::getField, FieldError::getCode, FieldError::getDefaultMessage)
@@ -209,7 +209,7 @@ class ConfirmNominationAppointmentValidatorTest {
     var validatorHint = new ConfirmNominationAppointmentValidatorHint(nominationDetail);
     confirmNominationAppointmentValidator.validate(form, bindingResult, validatorHint);
 
-    var formattedDate = DateUtil.formatShortDate(decisionDate);
+    var formattedDate = DateUtil.formatLongDate(decisionDate);
 
     assertThat(bindingResult.getFieldErrors())
         .extracting(FieldError::getField, FieldError::getCode, FieldError::getDefaultMessage)

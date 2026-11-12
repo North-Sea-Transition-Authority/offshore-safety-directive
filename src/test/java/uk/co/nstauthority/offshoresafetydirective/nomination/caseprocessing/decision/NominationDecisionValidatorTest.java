@@ -201,7 +201,7 @@ class NominationDecisionValidatorTest {
             tuple(
                 "decisionDate.dayInput.inputValue",
                 "decisionDate.dayInput.minDateNotMet",
-                "Decision date must be the same as or after %s".formatted(DateUtil.formatShortDate(submittedDate))
+                "Decision date must be the same as or after %s".formatted(DateUtil.formatLongDate(submittedDate))
             ),
             tuple("decisionDate.monthInput.inputValue", "decisionDate.monthInput.minDateNotMet", ""),
             tuple("decisionDate.yearInput.inputValue", "decisionDate.yearInput.minDateNotMet", "")
@@ -227,7 +227,7 @@ class NominationDecisionValidatorTest {
             tuple(
                 "decisionDate.dayInput.inputValue",
                 "decisionDate.dayInput.maxDateExceeded",
-                "Decision date must be the same as or before %s".formatted(DateUtil.formatShortDate(maxDecisionDate))
+                "Decision date must be the same as or before %s".formatted(DateUtil.formatLongDate(maxDecisionDate))
             ),
             tuple("decisionDate.monthInput.inputValue", "decisionDate.monthInput.maxDateExceeded", ""),
             tuple("decisionDate.yearInput.inputValue", "decisionDate.yearInput.maxDateExceeded", "")

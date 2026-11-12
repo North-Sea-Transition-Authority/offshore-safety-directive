@@ -4,7 +4,7 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
-import org.springframework.boot.test.autoconfigure.jooq.AutoConfigureJooq;
+import org.springframework.boot.jooq.test.autoconfigure.AutoConfigureJooq;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
