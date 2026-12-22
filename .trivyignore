@@ -7,3 +7,6 @@ CVE-2026-13506
 
 # org.json:json
 CVE-2026-59171
+
+# org.apache.tomcat.embed:tomcat-embed-core
+CVE-2026-118028
