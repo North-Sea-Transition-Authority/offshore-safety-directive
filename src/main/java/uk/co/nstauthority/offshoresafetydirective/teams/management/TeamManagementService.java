@@ -10,6 +10,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import uk.co.fivium.energyportal.starter.accounts.EnergyPortalServiceAccessService;
 import uk.co.fivium.energyportal.starter.serviceproviders.EnergyPortalAccountsMessagePublishingService;
@@ -25,10 +28,13 @@ import uk.co.nstauthority.offshoresafetydirective.teams.TeamRole;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamRoleRepository;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamScopeReference;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamType;
+import uk.co.nstauthority.offshoresafetydirective.teams.UserCancelledEvent;
 import uk.co.nstauthority.offshoresafetydirective.teams.management.view.TeamMemberView;
 
 @Service
 public class TeamManagementService {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(TeamManagementService.class);
 
   private final TeamRepository teamRepository;
   private final TeamRoleRepository teamRoleRepository;
@@ -290,17 +296,21 @@ public class TeamManagementService {
     if (!willManageTeamRoleBePresentAfterMemberRemoval(team, wuaId)) {
       throw new TeamManagementException("Can't remove last team manager user %s from team %s".formatted(wuaId, team.getId()));
     }
-    teamRoleRepository.deleteByWuaIdAndTeam(wuaId, team);
-    energyPortalAccountsMessagePublishingService.publishRemoveUserFromTeam(
-        wuaId,
-        team.getId().toString()
-    );
 
-    if (!teamRoleRepository.findAllByWuaId(wuaId).isEmpty()) {
-      return;
+    handleUserRemovalFromTeam(wuaId, team);
+  }
+
+  @Transactional
+  @EventListener(UserCancelledEvent.class)
+  public void onUserCancelledEvent(UserCancelledEvent event) {
+    var wuaId = event.wuaId();
+
+    for (Team team : getTeamsUserIsMemberOf(wuaId)) {
+      // there is intentionally no check here to block this removal. If a user is cancelled it's assumed that they cannot
+      // sign in to the Energy Portal and manage this team, meaning that it's safe to remove them from this team
+      handleUserRemovalFromTeam(wuaId, team);
+      LOGGER.info("Removed user {} from team {}", wuaId, team.getId());
     }
-
-    energyPortalServiceAccessService.removeUser(wuaId);
   }
 
   public boolean willManageTeamRoleBePresentAfterMemberRoleUpdate(Team team, Long wuaId, List<Role> membersNewRoles) {
@@ -341,6 +351,20 @@ public class TeamManagementService {
 
   public boolean userCanManageAnyConsulteeTeam(long wuaId) {
     return userCanManageAnyOrganisationTeam(wuaId);
+  }
+
+  private void handleUserRemovalFromTeam(Long wuaId, Team team) {
+    teamRoleRepository.deleteByWuaIdAndTeam(wuaId, team);
+    energyPortalAccountsMessagePublishingService.publishRemoveUserFromTeam(
+        wuaId,
+        team.getId().toString()
+    );
+
+    if (!teamRoleRepository.findAllByWuaId(wuaId).isEmpty()) {
+      return;
+    }
+
+    energyPortalServiceAccessService.removeUser(wuaId);
   }
 
   private List<Team> getAllScopedTeamsOfType(TeamType teamType) {

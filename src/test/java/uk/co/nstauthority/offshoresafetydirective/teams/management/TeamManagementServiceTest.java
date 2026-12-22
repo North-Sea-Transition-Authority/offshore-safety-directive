@@ -41,6 +41,7 @@ import uk.co.nstauthority.offshoresafetydirective.teams.TeamRole;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamRoleRepository;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamScopeReference;
 import uk.co.nstauthority.offshoresafetydirective.teams.TeamType;
+import uk.co.nstauthority.offshoresafetydirective.teams.UserCancelledEvent;
 import uk.co.nstauthority.offshoresafetydirective.teams.management.view.TeamMemberView;
 
 @ExtendWith(MockitoExtension.class)
@@ -677,6 +678,50 @@ class TeamManagementServiceTest {
         user2WuaId,
         regTeam.getId().toString()
     );
+  }
+
+  @Test
+  void onUserCancelledEvent_whenUserInTeams_thenRemovedFromAllTeams() {
+    var regTeamUser2RoleManage = new TeamRole();
+    regTeamUser2RoleManage.setTeam(regTeam);
+    regTeamUser2RoleManage.setWuaId(user2WuaId);
+    regTeamUser2RoleManage.setRole(Role.TEAM_MANAGER);
+
+    var orgTeam1User2RoleManage = new TeamRole();
+    orgTeam1User2RoleManage.setTeam(orgTeam1);
+    orgTeam1User2RoleManage.setWuaId(user2WuaId);
+    orgTeam1User2RoleManage.setRole(Role.TEAM_MANAGER);
+
+    when(teamRoleRepository.findAllByWuaId(user2WuaId))
+        .thenReturn(List.of(regTeamUser2RoleManage, orgTeam1User2RoleManage))
+        .thenReturn(List.of(orgTeam1User2RoleManage))
+        .thenReturn(List.of());
+
+    teamManagementService.onUserCancelledEvent(new UserCancelledEvent(user2WuaId));
+
+    verify(teamRoleRepository).deleteByWuaIdAndTeam(user2WuaId, regTeam);
+    verify(teamRoleRepository).deleteByWuaIdAndTeam(user2WuaId, orgTeam1);
+    verify(energyPortalAccountsMessagePublishingService).publishRemoveUserFromTeam(
+        user2WuaId,
+        regTeam.getId().toString()
+    );
+    verify(energyPortalAccountsMessagePublishingService).publishRemoveUserFromTeam(
+        user2WuaId,
+        orgTeam1.getId().toString()
+    );
+    verify(energyPortalServiceAccessService).removeUser(user2WuaId);
+  }
+
+  @Test
+  void onUserCancelledEvent_whenUserNotInAnyTeams_thenNothingRemoved() {
+    when(teamRoleRepository.findAllByWuaId(user2WuaId))
+        .thenReturn(List.of());
+
+    teamManagementService.onUserCancelledEvent(new UserCancelledEvent(user2WuaId));
+
+    verify(teamRoleRepository, never()).deleteByWuaIdAndTeam(anyLong(), any());
+    verify(energyPortalAccountsMessagePublishingService, never()).publishRemoveUserFromTeam(anyLong(), any());
+    verify(energyPortalServiceAccessService, never()).removeUser(anyLong());
   }
 
   @Test
